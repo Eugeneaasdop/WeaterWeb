@@ -1,0 +1,40 @@
+﻿@page "/cities"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using WeaterWeb.Models
+@using WeaterWeb.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<WeaterWeb.Data.WeaterWebContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="cities/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Cities">
+    <PropertyColumn Property="cities => cities.NameCity" />
+    <PropertyColumn Property="cities => cities.Date" />
+    <PropertyColumn Property="cities => cities.TemperatureC" />
+    <PropertyColumn Property="cities => cities.Summary" />
+    <PropertyColumn Property="cities => cities.TemperatureF" />
+
+    <TemplateColumn Context="cities">
+        <a href="@($"cities/edit?id={cities.Id}")">Edit</a> |
+        <a href="@($"cities/details?id={cities.Id}")">Details</a> |
+        <a href="@($"cities/delete?id={cities.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private WeaterWebContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

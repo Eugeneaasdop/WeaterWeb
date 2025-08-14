@@ -1,0 +1,109 @@
+﻿@page "/cities/edit"
+@using Microsoft.EntityFrameworkCore
+@using WeaterWeb.Models
+@inject IDbContextFactory<WeaterWeb.Data.WeaterWebContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Cities</h2>
+<hr />
+@if (Cities is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Cities" OnValidSubmit="UpdateCities" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Cities.Id" value="@Cities.Id" />
+                <div class="mb-3">
+                    <label for="namecity" class="form-label">NameCity:</label>
+                    <InputText id="namecity" @bind-Value="Cities.NameCity" class="form-control" />
+                    <ValidationMessage For="() => Cities.NameCity" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="date" class="form-label">Date:</label>
+                    <InputDate id="date" @bind-Value="Cities.Date" class="form-control" />
+                    <ValidationMessage For="() => Cities.Date" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="temperaturec" class="form-label">TemperatureC:</label>
+                    <InputNumber id="temperaturec" @bind-Value="Cities.TemperatureC" class="form-control" />
+                    <ValidationMessage For="() => Cities.TemperatureC" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="summary" class="form-label">Summary:</label>
+                    <InputText id="summary" @bind-Value="Cities.Summary" class="form-control" />
+                    <ValidationMessage For="() => Cities.Summary" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="temperaturef" class="form-label">TemperatureF:</label>
+                    <InputNumber id="temperaturef" @bind-Value="Cities.TemperatureF" class="form-control" />
+                    <ValidationMessage For="() => Cities.TemperatureF" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/cities">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Cities? Cities { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Cities ??= await context.Cities.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Cities is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateCities()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Cities!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!CitiesExists(Cities!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/cities");
+    }
+
+    private bool CitiesExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Cities.Any(e => e.Id == id);
+    }
+}
